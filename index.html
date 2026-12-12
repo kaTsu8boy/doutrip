@@ -136,6 +136,9 @@ h2.sec .rule{height:1px; flex:1; background:var(--border)}
 .carousel img{display:block; width:100%; object-fit:cover}
 .carousel .nav{position:absolute; top:50%; transform:translateY(-50%); width:44px; height:44px; display:flex; align-items:center; justify-content:center; color:rgba(255,255,255,.75); filter:drop-shadow(0 1px 5px rgba(8,22,32,.55))}
 .carousel .nav.prev{left:4px} .carousel .nav.next{right:4px}
+.swipeview{overflow:hidden;padding:6px;margin:-6px}
+.daycard,.mtncard{touch-action:pan-y;will-change:transform}
+.daycard img,.mtncard img{-webkit-user-drag:none;user-select:none;-webkit-user-select:none}
 .daycard{overflow:hidden}
 .daycard .photo{height:160px}
 @media(min-width:560px){.daycard .photo{height:210px}}
@@ -866,8 +869,8 @@ function scheduleHtml() {
     ITINERARY.map((d, i) =>
       '<button type="button" role="tab" aria-selected="' + (state.dayTab === i) + '" class="chip grey' + (state.dayTab === i ? " active" : "") +
       '" data-action="day-tab" data-value="' + i + '" style="font-size:17px">' + esc(d.day) + "</button>").join("") + "</div>";
-  html += '<section class="card daycard" aria-label="' + esc(day.day) + 'の日程">' +
-    '<div class="carousel" data-swipe="day"><img class="photo" src="' + esc(photo.img) + '" alt="' + esc(photo.alt) + '">' +
+  html += '<div class="swipeview"><section class="card daycard" data-swipe-card="day" aria-label="' + esc(day.day) + 'の日程">' +
+    '<div class="carousel"><img class="photo" src="' + esc(photo.img) + '" alt="' + esc(photo.alt) + '">' +
     '<button type="button" class="nav prev" data-action="day-photo" data-value="-1" aria-label="前の写真">' + icon("chevL", 30) + "</button>" +
     '<button type="button" class="nav next" data-action="day-photo" data-value="1" aria-label="次の写真">' + icon("chevR", 30) + "</button></div>" +
     '<div class="daybody"><div class="dayhead"><h3>' + esc(day.day) + '</h3><p class="title">' + esc(day.title) + '</p><p class="date">' + esc(day.date) + "</p></div>" +
@@ -877,7 +880,7 @@ function scheduleHtml() {
       "</div></li>").join("") + "</ol>" +
     '<div class="daystay"><span class="lab">宿（' + (state.dayTab + 1) + '泊目）</span><span>' + esc(day.stay) + '</span>' +
     '<span class="badge ' + (day.stayBadge === "予約確定" ? "ok" : "grey") + '">' + esc(day.stayBadge) + "</span></div>" +
-    "</div></section>";
+    "</div></section></div>";
   return html;
 }
 
@@ -898,7 +901,7 @@ function mountainHtml() {
       '" data-action="mtn-tab" data-value="' + i + '" style="font-size:.68rem;padding-left:0;padding-right:0;letter-spacing:-.02em">' + esc(m.name.replace("山", "")) + "</button>").join("") + "</div>";
   const specs = [["標高", mtn.elev.toLocaleString() + "m"], ["登山口まで", mtn.trailhead], ["標高差（目安）", mtn.gain],
     ["コースタイム目安", mtn.courseTime], ["ルート", mtn.route], ["冬の気温目安", mtn.winterTemp]];
-  html += '<article class="card mtncard"><div class="carousel" data-swipe="mtn"><img class="photo" src="' + esc(mtn.img) + '" alt="' + esc(mtn.alt) + '">' +
+  html += '<div class="swipeview"><article class="card mtncard" data-swipe-card="mtn"><div class="carousel"><img class="photo" src="' + esc(mtn.img) + '" alt="' + esc(mtn.alt) + '">' +
     '<button type="button" class="nav prev" data-action="mtn-photo" data-value="-1" aria-label="前の山">' + icon("chevL", 30) + "</button>" +
     '<button type="button" class="nav next" data-action="mtn-photo" data-value="1" aria-label="次の山">' + icon("chevR", 30) + "</button></div>" +
     '<div class="mtnbody"><h3>冬の' + esc(mtn.name) + '</h3><p class="desc">' + esc(mtn.desc) + '</p><dl class="spec">' +
@@ -907,7 +910,7 @@ function mountainHtml() {
     '<div id="mtn-weather">' + mountainWeatherHtml(mtn) + "</div>" +
     '<div class="mtnlinks"><a class="mapbtn" style="margin-top:0" href="' + esc(mapsUrl(mtn.trailhead)) + '" target="_blank" rel="noreferrer">' + icon("pin", 14) + " 登山口をGoogleマップで開く</a>" +
     '<a class="xbtn" href="https://x.com/search?q=' + encodeURIComponent(mtn.name) + '" target="_blank" rel="noreferrer" aria-label="Xで' + esc(mtn.name) + 'を調べる">𝕏</a></div>' +
-    "</div></article>";
+    "</div></article></div>";
   return html;
 }
 
@@ -1154,16 +1157,16 @@ document.addEventListener("click", (e) => {
   else if (action === "chart-loc" || action === "spot-loc") { state.loc = value; renderWeather(); renderSpot(); }
   else if (action === "spot-day") { state.spotDay = Number(value); renderSpot(); }
   else if (action === "x-area") selectXArea(value);
-  else if (action === "day-tab") { state.dayTab = Number(value); state.dayPhoto = 0; setBox("schedule-box", scheduleHtml()); }
+  else if (action === "day-tab") { const v = Number(value); if (v !== state.dayTab) switchCard("day", v, v > state.dayTab ? 1 : -1); }
   else if (action === "day-photo") {
     const len = ITINERARY[state.dayTab].photos.length;
     state.dayPhoto = (state.dayPhoto + Number(value) + len) % len;
     setBox("schedule-box", scheduleHtml());
   }
-  else if (action === "mtn-tab") { state.mtnTab = Number(value); setBox("mountain-box", mountainHtml()); }
+  else if (action === "mtn-tab") { const v = Number(value); if (v !== state.mtnTab) switchCard("mtn", v, v > state.mtnTab ? 1 : -1); }
   else if (action === "mtn-photo") {
-    state.mtnTab = (state.mtnTab + Number(value) + MOUNTAINS.length) % MOUNTAINS.length;
-    setBox("mountain-box", mountainHtml());
+    const dir = Number(value);
+    switchCard("mtn", (state.mtnTab + dir + MOUNTAINS.length) % MOUNTAINS.length, dir);
   }
   else if (action === "outfit-tab") { state.outfitIdx = Number(value); setBox("outfit-box", outfitHtml()); }
   else if (action === "outfit-photo") {
@@ -1208,6 +1211,134 @@ document.addEventListener("submit", (e) => {
   setBox("checklist-box", checklistHtml());
 });
 
+
+/* 日程・登山カードのスワイプ：指に追従し、離すと前後のカードへスライド。
+   touch-action:pan-y により縦スクロールはブラウザが処理し、横方向に
+   ロックしたときだけカードを動かす。チップは切替と同時に同期する。 */
+const REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)");
+const SWIPE_CARDS = {
+  day: { box: "schedule-box", card: ".daycard", chip: "day-tab",
+    count: () => ITINERARY.length, get: () => state.dayTab,
+    set: (i) => { state.dayTab = i; state.dayPhoto = 0; }, html: () => scheduleHtml() },
+  mtn: { box: "mountain-box", card: ".mtncard", chip: "mtn-tab",
+    count: () => MOUNTAINS.length, get: () => state.mtnTab,
+    set: (i) => { state.mtnTab = i; }, html: () => mountainHtml() },
+};
+const swipeToken = {};
+const swipeBusyUntil = {};
+function syncSwipeChips(kind) {
+  const cfg = SWIPE_CARDS[kind];
+  const box = document.getElementById(cfg.box);
+  if (!box) return;
+  box.querySelectorAll('[data-action="' + cfg.chip + '"]').forEach((b) => {
+    const on = Number(b.getAttribute("data-value")) === cfg.get();
+    b.classList.toggle("active", on);
+    b.setAttribute("aria-selected", String(on));
+  });
+}
+function switchCard(kind, next, dir) {
+  const cfg = SWIPE_CARDS[kind];
+  const box = document.getElementById(cfg.box);
+  cfg.set(next);
+  syncSwipeChips(kind);
+  const card = box ? box.querySelector(cfg.card) : null;
+  if (!card || REDUCED_MOTION.matches) { setBox(cfg.box, cfg.html()); return; }
+  const token = (swipeToken[kind] = (swipeToken[kind] || 0) + 1);
+  swipeBusyUntil[kind] = Date.now() + 620;
+  const w = card.offsetWidth || 320;
+  card.style.transition = "transform .24s ease, opacity .24s ease";
+  card.style.transform = "translateX(" + (-dir * (w + 24)) + "px)";
+  card.style.opacity = "0";
+  setTimeout(() => {
+    if (swipeToken[kind] !== token) return;
+    setBox(cfg.box, cfg.html());
+    const nc = document.getElementById(cfg.box).querySelector(cfg.card);
+    if (!nc) return;
+    nc.style.transition = "none";
+    nc.style.transform = "translateX(" + dir * 52 + "px)";
+    nc.style.opacity = "0";
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      if (swipeToken[kind] !== token) return;
+      nc.style.transition = "transform .3s ease, opacity .3s ease";
+      nc.style.transform = "translateX(0)";
+      nc.style.opacity = "1";
+      setTimeout(() => {
+        if (swipeToken[kind] !== token) return;
+        nc.style.transition = ""; nc.style.transform = ""; nc.style.opacity = "";
+      }, 320);
+    }));
+  }, 250);
+}
+let cardDrag = null;
+let suppressSwipeClick = null;
+document.addEventListener("pointerdown", (e) => {
+  if (e.pointerType === "mouse" || !e.isPrimary) return;
+  const card = e.target.closest("[data-swipe-card]");
+  if (!card) return;
+  const kind = card.getAttribute("data-swipe-card");
+  if (Date.now() < (swipeBusyUntil[kind] || 0)) return;
+  cardDrag = { kind, card, id: e.pointerId, x0: e.clientX, y0: e.clientY,
+    dx: 0, locked: false, lx: e.clientX, lt: performance.now(), vx: 0 };
+}, { passive: true });
+document.addEventListener("pointermove", (e) => {
+  if (!cardDrag || e.pointerId !== cardDrag.id) return;
+  const dx = e.clientX - cardDrag.x0;
+  const dy = e.clientY - cardDrag.y0;
+  if (!cardDrag.locked) {
+    if (Math.abs(dy) > 10 && Math.abs(dy) >= Math.abs(dx)) { cardDrag = null; return; }
+    if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) {
+      cardDrag.locked = true;
+      cardDrag.card.style.transition = "none";
+    } else return;
+  }
+  cardDrag.dx = dx;
+  const now = performance.now();
+  if (now > cardDrag.lt) {
+    cardDrag.vx = (e.clientX - cardDrag.lx) / (now - cardDrag.lt);
+    cardDrag.lx = e.clientX; cardDrag.lt = now;
+  }
+  if (!REDUCED_MOTION.matches) cardDrag.card.style.transform = "translateX(" + dx + "px)";
+}, { passive: true });
+function endCardDrag(e, cancelled) {
+  if (!cardDrag || e.pointerId !== cardDrag.id) return;
+  const d = cardDrag;
+  cardDrag = null;
+  if (!d.locked) return;
+  suppressSwipeClick = { kind: d.kind, until: Date.now() + 400 };
+  const cfg = SWIPE_CARDS[d.kind];
+  const thresh = Math.min(72, (d.card.offsetWidth || 320) * 0.22);
+  let dir = 0;
+  if (!cancelled) {
+    if (d.dx < -thresh || (d.dx < -24 && d.vx < -0.45)) dir = 1;
+    else if (d.dx > thresh || (d.dx > 24 && d.vx > 0.45)) dir = -1;
+  }
+  if (dir) {
+    switchCard(d.kind, (cfg.get() + dir + cfg.count()) % cfg.count(), dir);
+  } else if (!REDUCED_MOTION.matches) {
+    const card = d.card;
+    card.style.transition = "transform .28s ease";
+    card.style.transform = "translateX(0)";
+    setTimeout(() => { card.style.transition = ""; card.style.transform = ""; }, 300);
+  }
+}
+document.addEventListener("pointerup", (e) => endCardDrag(e, false), { passive: true });
+document.addEventListener("pointercancel", (e) => endCardDrag(e, true), { passive: true });
+document.addEventListener("click", (e) => {
+  if (!suppressSwipeClick || Date.now() > suppressSwipeClick.until) return;
+  const card = e.target.closest("[data-swipe-card]");
+  if (card && card.getAttribute("data-swipe-card") === suppressSwipeClick.kind) {
+    e.preventDefault();
+    e.stopPropagation();
+  }
+  suppressSwipeClick = null;
+}, true);
+function preloadCardImages() {
+  ITINERARY.forEach((d) => { const i = new Image(); i.src = d.photos[0].img; });
+  MOUNTAINS.forEach((m) => { const i = new Image(); i.src = m.img; });
+}
+if (window.requestIdleCallback) requestIdleCallback(preloadCardImages, { timeout: 3000 });
+else setTimeout(preloadCardImages, 1500);
+
 let touchX = null;
 document.addEventListener("touchstart", (e) => {
   if (e.target.closest("[data-swipe]")) touchX = e.touches[0].clientX;
@@ -1222,14 +1353,7 @@ document.addEventListener("touchend", (e) => {
   else if (end - touchX > 40) dir = -1;
   touchX = null;
   if (!dir) return;
-  if (kind === "day") {
-    const len = ITINERARY[state.dayTab].photos.length;
-    state.dayPhoto = (state.dayPhoto + dir + len) % len;
-    setBox("schedule-box", scheduleHtml());
-  } else if (kind === "mtn") {
-    state.mtnTab = (state.mtnTab + dir + MOUNTAINS.length) % MOUNTAINS.length;
-    setBox("mountain-box", mountainHtml());
-  } else if (kind === "outfit") {
+  if (kind === "outfit") {
     state.outfitIdx = (state.outfitIdx + dir + OUTFIT_SCENES.length) % OUTFIT_SCENES.length;
     setBox("outfit-box", outfitHtml());
   }
