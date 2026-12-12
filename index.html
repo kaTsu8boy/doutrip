@@ -12,14 +12,14 @@
 :root{
   color-scheme:light dark;
   --bg:#ffffff; --surface:#ffffff; --surface-alt:#eef3f8; --accent-soft-bg:#e3ecf7;
-  --chip:#648cba; --ok:#3d6b52; --ok-bg:#e4efe8; --text:#1a2733; --dim:#55636f;
+  --chip:#648cba; --chip-active-bg:#4a739e; --chip-active-fg:#ffffff; --more-from:#00418e; --more-to:#001233; --ok:#3d6b52; --ok-bg:#e4efe8; --text:#1a2733; --dim:#55636f;
   --border:#d8dee4; --accent:#00418e; --on-accent:#ffffff; --warn:#7a5f22; --warn-bg:#f2ecd8;
   --radius:14px;
 }
 @media (prefers-color-scheme:dark){
   :root{
     --bg:#0b1622; --surface:#122335; --surface-alt:#16293f; --text:#eef3f8; --dim:#a7bcc6;
-    --border:#2c3f52; --accent:#6fa8dc; --accent-soft-bg:#17334f; --chip:#8fb3d9;
+    --border:#2c3f52; --accent:#6fa8dc; --accent-soft-bg:#17334f; --chip:#8fb3d9; --chip-active-bg:#2e5f8f; --chip-active-fg:#ffffff; --more-from:#1d4e7e; --more-to:#001233;
     --ok:#93c4a7; --ok-bg:#1d3026; --on-accent:#0b1622; --warn:#e0aa4e; --warn-bg:#2c2412;
   }
 }
@@ -47,17 +47,17 @@ h2.sec{margin:36px 0 12px; display:flex; align-items:center; gap:10px; font-size
 h2.sec .rule{height:1px; flex:1; background:var(--border)}
 .card{border-radius:var(--radius); border:1px solid var(--border); background:var(--surface); box-shadow:0 1px 4px rgba(16,42,67,.06)}
 .pad{padding:16px}
-.dim{color:var(--dim)} .small{font-size:14px} .xs{font-size:12px}
+.dim{color:var(--dim)} .small{font-size:14px} .xs{font-size:12.5px}
 .chiprow{display:flex; gap:6px; flex-wrap:wrap}
 .chip{flex:1; min-width:0; min-height:44px; padding:6px 8px; border-radius:999px; border:1.5px solid var(--chip); background:var(--surface); color:var(--chip); font-weight:700; font-size:.92rem; line-height:1.25; white-space:nowrap}
-.chip.active{background:var(--chip); color:#fff}
-.chip .sub{display:block; font-size:11px; font-weight:500; opacity:.85}
+.chip.active{background:var(--chip-active-bg); border-color:var(--chip-active-bg); color:var(--chip-active-fg)}
+.chip .sub{display:block; font-size:12px; font-weight:500; opacity:.85}
 .chip.grey{color:#8d99a5}
-.chip.grey.active{color:#fff}
-.pillbtn{display:inline-flex; align-items:center; gap:6px; min-height:44px; padding:6px 14px; border-radius:999px; border:1px solid var(--accent); color:var(--accent); font-size:13px; font-weight:700; text-decoration:none}
+.chip.grey.active{color:var(--chip-active-fg)}
+.pillbtn{display:inline-flex; align-items:center; gap:6px; min-height:44px; padding:6px 14px; border-radius:999px; border:1px solid var(--accent); color:var(--accent); font-size:13.5px; font-weight:700; text-decoration:none}
 .pillbtn.solid{background:var(--accent); color:var(--on-accent); border-color:var(--accent)}
 .pillbtn.soft{background:var(--surface-alt); border-color:transparent}
-.badge{display:inline-block; margin-left:8px; padding:2px 10px; border-radius:999px; font-size:12px; font-weight:700; vertical-align:1px}
+.badge{display:inline-block; margin-left:8px; padding:2px 10px; border-radius:999px; font-size:12.5px; font-weight:700; vertical-align:1px}
 .badge.ok{background:var(--ok-bg); color:var(--ok)}
 .badge.warn{background:var(--warn-bg); color:var(--warn)}
 .badge.grey{background:var(--surface-alt); color:var(--dim)}
@@ -67,9 +67,9 @@ h2.sec .rule{height:1px; flex:1; background:var(--border)}
 @keyframes spin{to{transform:rotate(360deg)}}
 .chart-head{display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px}
 .chart-title{margin:0; font-size:15px; font-weight:800; color:var(--accent)}
-.chart-title .note{margin-left:6px; font-size:12px; font-weight:500; color:var(--dim)}
+.chart-title .note{margin-left:6px; font-size:12.5px; font-weight:500; color:var(--dim)}
 .chart-chips{display:flex; gap:6px; flex-wrap:wrap}
-.chart-chips .chip{flex:none; padding:6px 10px; font-size:12px}
+.chart-chips .chip{flex:none; padding:6px 12px; font-size:12.5px}
 .tempgrid{display:grid; grid-template-columns:1fr 1fr; padding:8px}
 .tempgrid .cell{padding:12px 6px; text-align:center}
 .tempgrid .name{margin:0; font-size:.82rem; font-weight:700; letter-spacing:.04em; color:var(--chip)}
@@ -105,32 +105,32 @@ h2.sec .rule{height:1px; flex:1; background:var(--border)}
 .xchips{display:grid; grid-template-columns:repeat(5,1fr); gap:6px}
 .xchip{width:100%; padding:6px 2px; font-size:.85rem; letter-spacing:-.01em; transition:background-color .5s ease,color .5s ease,border-color .5s ease,box-shadow .5s ease}
 .xchip.active{box-shadow:0 4px 14px rgba(0,65,142,.28)}
-.xfeed{margin-top:12px; height:494px; overflow:hidden; display:flex; flex-direction:column; gap:10px}
+.xfeed{margin-top:12px; overflow:hidden; display:flex; flex-direction:column; gap:10px}
 .xpost{display:flex; flex-direction:column; gap:6px; height:116px; flex:0 0 116px; padding:12px 14px; text-decoration:none; overflow:hidden}
 .xpost.enter{position:relative; z-index:2; animation:xenter .6s ease both}
 @keyframes xenter{from{opacity:0; transform:translateY(-28px)}to{opacity:1; transform:none}}
 .xpost.leaving{opacity:0; transition:opacity .5s ease}
 .xmeta{display:flex; align-items:center; gap:8px; font-size:12.5px; line-height:1.4; color:var(--dim); white-space:nowrap; overflow:hidden}
 .xname{font-weight:800; color:var(--accent); overflow:hidden; text-overflow:ellipsis}
-.xarea{margin-left:auto; flex-shrink:0; padding:1px 8px; border-radius:999px; background:var(--accent-soft-bg); color:var(--accent); font-size:11px; font-weight:700}
+.xarea{margin-left:auto; flex-shrink:0; padding:2px 8px; border-radius:999px; background:var(--accent-soft-bg); color:var(--accent); font-size:12px; font-weight:700}
 .xtext{font-size:14.5px; line-height:1.55; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden}
-.xempty{flex:1; display:flex; align-items:center; justify-content:center; padding:16px; text-align:center; font-size:14px; color:var(--dim)}
+.xempty{min-height:116px; display:flex; align-items:center; justify-content:center; padding:16px; text-align:center; font-size:14px; color:var(--dim)}
 .xnote{margin:10px 0 0; font-size:12px; line-height:1.7; color:var(--dim)}
 @media (prefers-reduced-motion:reduce){
   .xchip{transition:none}
   .xpost.enter{animation:none}
 }
-.basic{border-radius:18px; border:1px solid var(--border); background:var(--surface); padding:20px; box-shadow:0 1px 4px rgba(16,42,67,.06)}
+.basic{border-radius:var(--radius); border:1px solid var(--border); background:var(--surface); padding:20px; box-shadow:0 1px 4px rgba(16,42,67,.06)}
 .basic .grid{display:grid; gap:16px}
 @media(min-width:560px){.basic .grid{grid-template-columns:1fr 1fr; column-gap:28px}}
-.basic .lab{margin:0 0 4px; font-size:10.5px; font-weight:700; letter-spacing:.22em; color:var(--accent)}
+.basic .lab{margin:0 0 4px; font-size:12px; font-weight:700; letter-spacing:.18em; color:var(--accent)}
 .basic .big{margin:0; font-size:19px; font-weight:700; line-height:1.35}
 .basic .big .arrow{margin:0 4px; font-weight:400; color:var(--accent)}
 .basic .mid{margin:0; font-size:16.5px; font-weight:700}
 .basic .stay{margin:0; font-size:15px; font-weight:700; line-height:1.9}
 .basic .note{margin:4px 0 0; font-size:12.5px; color:var(--dim)}
 .basic .sect{margin-top:16px; border-top:1px solid var(--border); padding-top:16px}
-.mapbtn{margin-top:20px; display:inline-flex; align-items:center; gap:6px; min-height:44px; padding:8px 14px 8px 16px; border-radius:999px; background:var(--accent); color:var(--on-accent); font-size:13px; font-weight:800; letter-spacing:.03em; text-decoration:none; box-shadow:0 4px 14px rgba(0,42,92,.35)}
+.mapbtn{margin-top:20px; display:inline-flex; align-items:center; gap:6px; min-height:44px; padding:8px 16px; border-radius:999px; background:var(--accent); color:var(--on-accent); font-size:13.5px; font-weight:800; letter-spacing:.03em; text-decoration:none; box-shadow:0 4px 14px rgba(0,42,92,.35)}
 .carousel{position:relative; touch-action:pan-y}
 .carousel img{display:block; width:100%; object-fit:cover}
 .carousel .nav{position:absolute; top:50%; transform:translateY(-50%); width:44px; height:44px; display:flex; align-items:center; justify-content:center; color:rgba(255,255,255,.75); filter:drop-shadow(0 1px 5px rgba(8,22,32,.55))}
@@ -141,7 +141,7 @@ h2.sec .rule{height:1px; flex:1; background:var(--border)}
 .daycard{overflow:hidden}
 .daycard .photo{height:160px}
 @media(min-width:560px){.daycard .photo{height:210px}}
-.daybody{padding:16px 18px}
+.daybody{padding:16px}
 .dayhead{display:flex; flex-wrap:wrap; align-items:baseline; column-gap:12px; margin-bottom:8px}
 .dayhead h3{margin:0; font-size:20px; font-weight:800}
 .dayhead .title{margin:0; font-size:16.5px; font-weight:700}
@@ -158,15 +158,15 @@ ol.timeline .n.warn{color:var(--warn)}
 .mtncard{overflow:hidden}
 .mtncard .photo{height:210px}
 @media(min-width:560px){.mtncard .photo{height:260px}}
-.mtnbody{padding:14px 16px}
+.mtnbody{padding:16px}
 .mtnbody h3{margin:0 0 4px; font-size:15px}
-.mtnbody .desc{margin:0 0 4px; font-size:12.5px; line-height:1.65; color:var(--dim)}
+.mtnbody .desc{margin:0 0 4px; font-size:13px; line-height:1.65; color:var(--dim)}
 dl.spec{margin:4px 0 0; display:grid; column-gap:20px}
 @media(min-width:560px){dl.spec{grid-template-columns:1fr 1fr}}
 dl.spec .row{border-bottom:1px solid var(--border); padding:8px 0}
-dl.spec dt{font-size:11px; font-weight:700; color:var(--dim)}
+dl.spec dt{font-size:12.5px; font-weight:700; color:var(--dim)}
 dl.spec dd{margin:2px 0 0; font-size:14px; font-weight:700}
-.mtnwx{margin:10px 0 0; border-radius:8px; background:var(--surface-alt); padding:8px 12px; font-size:14px}
+.mtnwx{margin:10px 0 0; border-radius:12px; background:var(--surface-alt); padding:8px 12px; font-size:14px}
 .mtnlinks{margin-top:12px; display:flex; align-items:center; gap:12px; flex-wrap:wrap}
 .mtnsns{display:flex; align-items:center; gap:10px; flex-wrap:wrap}
 .xbtn{position:relative; width:44px; height:44px; flex-shrink:0; display:flex; align-items:center; justify-content:center; border-radius:999px; background:var(--accent); color:var(--on-accent); font-size:15px; font-weight:800; text-decoration:none; box-shadow:0 4px 14px rgba(0,42,92,.35)}
@@ -176,25 +176,30 @@ dl.spec dd{margin:2px 0 0; font-size:14px; font-weight:700}
 .place{display:flex; flex-direction:column; overflow:hidden}
 .place img{height:100px; width:100%; object-fit:cover}
 @media(min-width:560px){.place img{height:150px}}
-.place .body{flex:1; display:flex; flex-direction:column; padding:12px}
-.place .meta1{margin:0 0 4px; font-size:11.5px; font-weight:700; color:var(--accent)}
-.place h3{margin:0 0 4px; font-size:13.5px; line-height:1.45}
-.place .desc{margin:0; font-size:11.5px; line-height:1.65; color:var(--dim)}
-.place .meta2{margin:6px 0 0; font-size:11.5px; font-weight:600; color:var(--accent)}
+.place .body{flex:1; display:flex; flex-direction:column; padding:12px 10px}
+.place .meta1{margin:0 0 4px; font-size:12.5px; font-weight:700; color:var(--accent)}
+.place h3{margin:0 0 4px; font-size:14px; line-height:1.45}
+.place .desc{margin:0; font-size:12.5px; line-height:1.65; color:var(--dim)}
+.place .meta2{margin:6px 0 0; font-size:12.5px; font-weight:600; color:var(--accent)}
 .tagrow{display:flex; flex-wrap:wrap; gap:4px; margin:2px 0 6px}
-.tagpill{padding:1px 7px; border-radius:999px; background:var(--accent-soft-bg); color:var(--accent); font-size:10.5px; font-weight:700; line-height:1.6; white-space:nowrap}
-.tagpill.area{background:var(--chip); color:var(--on-accent)}
+.tagpill{padding:2px 8px; border-radius:999px; background:var(--accent-soft-bg); color:var(--accent); font-size:12px; font-weight:700; line-height:1.6; white-space:nowrap}
+.tagpill.area{background:var(--chip-active-bg); color:var(--chip-active-fg)}
+.mtnchips{flex-wrap:wrap}
+.mtnchips .chip{flex:1 1 30%; padding:6px 4px; font-size:13.5px}
 .filterrow{display:flex; flex-wrap:wrap; gap:6px}
 .filterrow .chip{flex:none; padding:6px 12px; font-size:.85rem}
 .places.filter-in .place{animation:card-in .45s ease both}
 @keyframes card-in{from{opacity:0; transform:translateY(10px)}to{opacity:1; transform:none}}
 @media (prefers-reduced-motion:reduce){.places.filter-in .place{animation:none}}
-.place .links{margin-top:auto; display:flex; flex-wrap:wrap; gap:6px; padding-top:10px}
-.place .links a{display:inline-flex; align-items:center; gap:4px; min-height:44px; padding:6px 12px; border-radius:999px; font-size:12px; font-weight:700; text-decoration:none}
+.place .links{margin-top:auto; display:flex; flex-wrap:nowrap; gap:6px; padding-top:10px}
+.place .links a{display:inline-flex; align-items:center; justify-content:center; gap:3px; min-height:44px; padding:6px 6px; border-radius:999px; font-size:12.5px; font-weight:700; letter-spacing:-.01em; white-space:nowrap; text-decoration:none}
+.place .links .map{flex:0 0 auto}
+.place .links .official{flex:1 1 auto; min-width:0}
+.place .links a:only-child{flex:1 1 auto}
 .place .links .map{border:1px solid var(--accent); color:var(--accent)}
 .place .links .official{background:var(--surface-alt); color:var(--accent)}
 @media(min-width:560px){
-  .place .body{padding:14px} .place .meta1{font-size:13px} .place h3{font-size:15.5px} .place .desc{font-size:13px}
+  .place .body{padding:16px} .place .meta1{font-size:13px} .place h3{font-size:15.5px} .place .desc{font-size:13px}
 }
 .spot-card{position:relative; cursor:pointer; -webkit-tap-highlight-color:transparent}
 .spot-card:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
@@ -216,17 +221,17 @@ dl.spec dd{margin:2px 0 0; font-size:14px; font-weight:700}
 @media (prefers-reduced-motion:reduce){
   .places.wiggle .place:nth-child(-n+2){animation:none}
 }
-.morebtn{margin-top:12px; width:100%; min-height:54px; display:flex; align-items:center; justify-content:center; gap:10px; border-radius:var(--radius); background:linear-gradient(135deg,var(--accent),#001233); padding:14px 16px; font-size:15.5px; font-weight:800; letter-spacing:.03em; color:#fff; box-shadow:0 6px 18px rgba(0,65,142,.28)}
-.morebtn .count{border-radius:999px; background:rgba(255,255,255,.2); padding:2px 8px; font-size:12px}
+.morebtn{margin-top:12px; width:100%; min-height:54px; display:flex; align-items:center; justify-content:center; gap:10px; border-radius:var(--radius); background:linear-gradient(135deg,var(--more-from),var(--more-to)); padding:14px 16px; font-size:15.5px; font-weight:800; letter-spacing:.03em; color:#fff; box-shadow:0 6px 18px rgba(0,65,142,.28)}
+.morebtn .count{border-radius:999px; background:rgba(255,255,255,.28); padding:2px 8px; font-size:12.5px}
 .outfitbox{padding:16px}
-.outfit-img{position:relative; overflow:hidden; border-radius:10px; border:1px solid var(--border); background:#fff; touch-action:pan-y}
+.outfit-img{position:relative; overflow:hidden; border-radius:12px; border:1px solid var(--border); background:#fff; touch-action:pan-y}
 .outfit-img img{display:block; width:100%; aspect-ratio:4/3; object-fit:cover}
 .outfit-img .nav{position:absolute; top:50%; transform:translateY(-50%); width:44px; height:44px; display:flex; align-items:center; justify-content:center; border-radius:999px; background:rgba(255,255,255,.7); color:#00418e}
 .outfit-img .nav.prev{left:8px} .outfit-img .nav.next{right:8px}
-.outfit-head{margin-top:10px; display:flex; align-items:center; justify-content:space-between; gap:12px}
-.outfit-head .name{margin:0; font-size:14px; font-weight:700; color:var(--accent)}
-.dots{display:flex; align-items:center}
-.dots button{width:36px; height:44px; min-height:44px; display:flex; align-items:center; justify-content:center; padding:0}
+.outfit-head{margin-top:6px; display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap}
+.outfit-head .name{margin:0; font-size:14px; font-weight:700; color:var(--accent); white-space:nowrap}
+.dots{display:flex; align-items:center; margin-left:auto; flex-shrink:0}
+.dots button{width:44px; height:44px; min-height:44px; flex-shrink:0; display:flex; align-items:center; justify-content:center; padding:0}
 .dots .dot{width:10px; height:10px; border-radius:999px; background:color-mix(in srgb,var(--accent) 25%,transparent)}
 .dots button[aria-current="true"] .dot{background:var(--accent); transform:scale(1.25)}
 .outfit-list{margin-top:8px}
@@ -237,7 +242,7 @@ dl.spec dd{margin:2px 0 0; font-size:14px; font-weight:700}
 .outfit-list .desc{display:block; margin-top:2px; font-size:13.5px; line-height:1.65; color:var(--dim)}
 .checkgrid{display:grid; gap:12px; align-items:start}
 @media(min-width:560px){.checkgrid{grid-template-columns:1fr 1fr}}
-.checkcard{padding:14px 16px}
+.checkcard{padding:16px}
 .checkcard h3{margin:0 0 6px; font-size:14.5px; font-weight:800; color:var(--accent)}
 .checkcard ul{margin:0; padding:0; list-style:none}
 .checkcard li{display:flex; align-items:flex-start; gap:4px; border-bottom:1px solid var(--border); padding:6px 0}
@@ -245,11 +250,11 @@ dl.spec dd{margin:2px 0 0; font-size:14px; font-weight:700}
 .checkcard label{flex:1; display:flex; align-items:flex-start; gap:8px; padding:8px 0; font-size:13px; line-height:1.45; cursor:pointer; min-height:44px}
 .checkcard input[type="checkbox"]{margin-top:2px; width:20px; height:20px; flex-shrink:0; accent-color:#00418e}
 .checkcard .done-label{color:var(--dim); text-decoration:line-through}
-.checkcard .note{display:block; font-size:12px; line-height:1.6; color:var(--dim)}
+.checkcard .note{display:block; font-size:12.5px; line-height:1.6; color:var(--dim)}
 .checkcard .del{width:44px; height:44px; flex-shrink:0; display:flex; align-items:center; justify-content:center; border-radius:999px; color:var(--dim)}
 .addform{margin-top:12px; background:var(--surface-alt); padding:12px}
 .addform .row{display:flex; flex-wrap:wrap; gap:8px}
-.addform select,.addform input[type="text"]{min-height:44px; border-radius:999px; border:1px solid var(--border); background:var(--surface); color:var(--text); padding:6px 12px; font-size:14px; font-family:inherit}
+.addform select,.addform input[type="text"]{min-height:44px; border-radius:999px; border:1px solid var(--border); background:var(--surface); color:var(--text); padding:6px 12px; font-size:16px; font-family:inherit}
 .addform input[type="text"]{flex:1; min-width:0}
 .addform .err{margin:8px 0 0; font-size:14px; color:var(--warn)}
 .news{padding:4px 16px}
@@ -258,7 +263,7 @@ dl.spec dd{margin:2px 0 0; font-size:14px; font-weight:700}
 .news li:last-child{border-bottom:none}
 .news a{display:flex; align-items:center; gap:10px; min-height:48px; padding:10px 0; font-size:15px; font-weight:700; line-height:1.45; text-decoration:none}
 .news .title{flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
-.news .date{flex-shrink:0; font-size:11.5px; font-weight:500; color:var(--dim); font-variant-numeric:tabular-nums; white-space:nowrap; text-align:right}
+.news .date{flex-shrink:0; font-size:12.5px; font-weight:500; color:var(--dim); font-variant-numeric:tabular-nums; white-space:nowrap; text-align:right}
 
 .map-legend{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:-2px 0 10px;font-size:13px;font-weight:700;color:var(--dim)}
 .map-legend .item{display:inline-flex;align-items:center;gap:7px}
@@ -271,21 +276,23 @@ dl.spec dd{margin:2px 0 0; font-size:14px; font-weight:700}
 #trip-map .leaflet-control-attribution{padding:1px 5px;background:rgba(255,255,255,.78);color:#444;font-size:10px;line-height:1.5}
 #trip-map .leaflet-control-attribution a{color:#444}
 #trip-map .leaflet-div-icon{background:transparent;border:none}
-.map-pin{display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 2px 7px rgba(8,22,32,.45);background:#00418e;cursor:pointer}
+.map-pin-hit{display:flex;align-items:center;justify-content:center;width:44px;height:44px;cursor:pointer}
+.map-pin{display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 2px 7px rgba(8,22,32,.45);background:#00418e}
 .map-pin span{display:block;width:7px;height:7px;border-radius:50%;background:#fff}
 .map-pin.rec{width:26px;height:26px;border-radius:50% 50% 50% 0;transform:rotate(-45deg)}
 .map-pin.food{width:20px;height:20px;border-radius:5px;transform:rotate(45deg)}
 .map-pin.food span{width:6px;height:6px}
 .map-cover{position:absolute;inset:0;z-index:1000;width:100%;padding:0;background:transparent;touch-action:pan-y;-webkit-tap-highlight-color:transparent}
-.map-cover .hint{position:absolute;top:10px;left:10px;padding:6px 12px;border-radius:999px;background:rgba(7,24,46,.68);color:#fff;font-size:12px;font-weight:700;line-height:1.4;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.map-cover .hint{position:absolute;top:10px;left:10px;padding:6px 12px;border-radius:999px;background:rgba(7,24,46,.68);color:#fff;font-size:12.5px;font-weight:700;line-height:1.4;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 .map-cover.off{display:none}
-.map-listbtn{position:absolute;right:10px;bottom:30px;z-index:1001;display:inline-flex;align-items:center;min-height:40px;padding:8px 12px;border-radius:999px;background:#00418e;color:#fff;font-size:12.5px;font-weight:800;line-height:1.3;letter-spacing:.02em;text-decoration:none;white-space:nowrap;box-shadow:0 4px 14px rgba(0,42,92,.35)}
+.map-listbtn{position:absolute;right:10px;bottom:30px;z-index:1001;display:inline-flex;align-items:center;min-height:44px;padding:10px 14px;border-radius:999px;background:#00418e;color:#fff;font-size:13px;font-weight:800;line-height:1.3;letter-spacing:.02em;text-decoration:none;white-space:nowrap;box-shadow:0 4px 14px rgba(0,42,92,.35)}
 #trip-map .leaflet-popup-content{margin:12px 14px;font-family:inherit;line-height:1.55}
-.map-popup-kind{margin:0 0 2px;font-size:11px;font-weight:800;letter-spacing:.04em;color:#648cba}
+.map-popup-kind{margin:0 0 2px;font-size:12px;font-weight:800;letter-spacing:.04em;color:#4a739e}
 .map-popup-name{margin:0;font-size:15.5px;font-weight:800;line-height:1.4;color:#1a2733}
 .map-popup-desc{margin:4px 0 6px;font-size:13px;line-height:1.6;color:#55636f}
 .map-popup a{display:inline-flex;align-items:center;gap:5px;min-height:44px;font-size:13px;font-weight:800;color:#00418e;text-decoration:none}
-.map-fallback{padding:12px 12px 4px;background:var(--surface)}
+.map-fallback{padding:12px;background:var(--surface)}
+.map-listbtn.in-fallback{position:static;margin-top:4px}
 .map-fallback .fb-note{margin:0 0 4px;font-size:13px;font-weight:700;color:var(--dim)}
 .map-list{display:grid;grid-template-columns:1fr 1fr;gap:2px 14px;margin:0;padding:6px 0 10px;list-style:none}
 .map-list a{display:flex;align-items:flex-start;gap:6px;min-height:44px;padding:6px 0;font-size:12.5px;font-weight:700;line-height:1.45;text-decoration:none}
@@ -304,7 +311,7 @@ nav.bottom .track{display:flex}
 nav.bottom .page{display:flex; width:100%; flex-shrink:0; scroll-snap-align:start; scroll-snap-stop:always}
 nav.bottom .item{flex:1; min-width:0; min-height:52px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; border-radius:12px; padding:6px 2px; color:var(--dim)}
 nav.bottom .item.active{color:var(--accent)}
-nav.bottom .item .lab{white-space:nowrap; font-size:10.5px; line-height:1.25; font-weight:500}
+nav.bottom .item .lab{white-space:nowrap; font-size:11.5px; line-height:1.25; font-weight:500}
 nav.bottom .item.active .lab{font-weight:700}
 nav.bottom .toggle{width:44px; flex-shrink:0; display:flex; align-items:center; justify-content:center; border-left:1px solid var(--border); color:var(--accent)}
 nav.bottom .item:focus-visible,nav.bottom .toggle:focus-visible{outline:2px solid var(--accent); outline-offset:-2px}
@@ -483,7 +490,7 @@ function placeCard(p, kind, idx) {
   const tapUrl = isFood
     ? mapsUrl(p.name)
     : (p.url || "https://www.google.com/search?q=" + encodeURIComponent(p.name));
-  const tapLabel = isFood ? "Googleマップで開く" : "Googleで調べる";
+  const tapLabel = isFood ? "Googleマップで開く" : (p.url ? "公式・詳細を開く" : "Googleで調べる");
   const tags = placeTags(p);
   return '<article class="card place spot-card" data-url="' + esc(tapUrl) + '" tabindex="0" role="button" aria-label="' + esc(p.name) + "（タップで" + tapLabel + '）"' +
     (idx == null ? "" : ' style="animation-delay:' + Math.min(idx, 11) * 40 + 'ms"') + ">" +
@@ -496,7 +503,7 @@ function placeCard(p, kind, idx) {
     '<p class="meta2">' + esc(p.meta) + "</p>" +
     '<div class="links"><a class="map" href="' + esc(mapsUrl(p.name)) + '" target="_blank" rel="noreferrer">' + icon("pin", 13) + " 地図</a>" +
     (p.url ? '<a class="official" href="' + esc(p.url) + '" target="_blank" rel="noreferrer">公式・詳細 ' + icon("ext", 12) + "</a>" : "") +
-    '</div></div><span class="card-overlay" aria-hidden="true">' + icon(isFood ? "pin" : "search", 16) +
+    '</div></div><span class="card-overlay" aria-hidden="true">' + icon(isFood ? "pin" : (p.url ? "ext" : "search"), 16) +
     "<span>" + tapLabel + "</span></span></article>";
 }
 function moreButton(label, count, view) {
@@ -732,7 +739,7 @@ const byId = (id) => (state.weather || []).find((w) => w.id === id);
 function snowChart(w) {
   const data = w.snowHistory || [];
   if (data.length < 2) return '<p class="small dim" style="padding:16px 0">積雪の推移を表示できません</p>';
-  const W = 640, H = 190, padL = 38, padR = 34, padT = 22, padB = 26;
+  const W = 640, H = 200, padL = 58, padR = 34, padT = 22, padB = 34;
   const max = Math.max.apply(null, [30].concat(data.map((d) => Math.ceil(d.cm / 15) * 15)));
   const x = (i) => padL + (i / (data.length - 1)) * (W - padL - padR);
   const y = (v) => padT + (1 - v / max) * (H - padT - padB);
@@ -741,13 +748,13 @@ function snowChart(w) {
   let svg = '<svg viewBox="0 0 ' + W + " " + H + '" style="display:block;width:100%;height:auto" role="img" aria-label="' + esc(w.name) + "の積雪の推移グラフ。最新は" + last.cm + 'cm">';
   [0, max / 2, max].forEach((t) => {
     svg += '<line x1="' + padL + '" x2="' + (W - padR + 10) + '" y1="' + y(t) + '" y2="' + y(t) + '" stroke="var(--border)" stroke-width="1"/>' +
-      '<text x="' + (padL - 6) + '" y="' + (y(t) + 3) + '" text-anchor="end" font-size="11" fill="var(--dim)">' + (t === max ? t + "cm" : t) + "</text>";
+      '<text x="' + (padL - 6) + '" y="' + (y(t) + 3) + '" text-anchor="end" font-size="19" fill="var(--dim)">' + (t === max ? t + "cm" : t) + "</text>";
   });
   svg += '<polyline points="' + pts + '" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>';
   data.forEach((d, i) => { svg += '<circle cx="' + x(i) + '" cy="' + y(d.cm) + '" r="3" fill="var(--accent)"/>'; });
   data.forEach((d, i) => {
     if (i % 2 === 0 || i === data.length - 1) {
-      svg += '<text x="' + x(i) + '" y="' + (H - 6) + '" text-anchor="middle" font-size="10.5" fill="var(--dim)">' + Number(d.date.slice(5, 7)) + "/" + Number(d.date.slice(8, 10)) + "</text>";
+      svg += '<text x="' + x(i) + '" y="' + (H - 6) + '" text-anchor="middle" font-size="18" fill="var(--dim)">' + Number(d.date.slice(5, 7)) + "/" + Number(d.date.slice(8, 10)) + "</text>";
     }
   });
   return svg + "</svg>";
@@ -819,7 +826,7 @@ function spotHtml() {
   html += '<div class="card pad"><p class="spot-cap">風速・最低体感</p><div class="big2">' +
     '<div class="box"><p class="lab">最低体感温度</p><p class="val">' + (minApparent == null ? "—" : Math.round(minApparent)) + '<span class="unit">℃</span></p></div>' +
     '<div class="box"><p class="lab">最大風速（6〜15時）</p><p class="val">' + (maxWind == null ? "—" : maxWind.toFixed(1)) + '<span class="unit"> m/s</span></p></div></div>' +
-    '<p class="center dim" style="margin:12px 0 0;font-size:.78rem">風は平均10m/sで歩きにくく、15m/sで歩行困難</p></div>';
+    '<p class="center dim" style="margin:12px 0 0;font-size:.82rem">風は平均10m/sで歩きにくく、15m/sで歩行困難</p></div>';
   html += '<div class="card pad"><p class="spot-cap">天気</p><div class="hours">' +
     [8, 11, 14].map((hr) => {
       const h = at(hr) || {};
@@ -846,7 +853,7 @@ function xPostCard(p, extraCls) {
 }
 function xFeedInner(list) {
   if (!list.length) return '<div class="card xempty">このエリアの投稿はまだありません</div>';
-  return xPostCard(list[0], "");
+  return list.slice(0, 4).map((p) => xPostCard(p, "")).join("");
 }
 function tweetsHtml() {
   return '<p class="xupdated">' + esc(X_UPDATED) + "・全" + X_POSTS.length + '件（タップで元ポスト）</p>' +
@@ -880,7 +887,7 @@ function xFeedTick() {
   const post = xFeed.list[xFeed.next % xFeed.list.length];
   xFeed.next += 1;
   const cards = feed.querySelectorAll(".xpost");
-  if (cards.length >= 4) {
+  if (cards.length >= Math.min(4, xFeed.list.length)) {
     xFeed.busy = true;
     const last = cards[cards.length - 1];
     last.classList.add("leaving");
@@ -898,7 +905,7 @@ function startXFeed() {
   const feed = document.getElementById("x-feed");
   if (!feed) return;
   xFeed.list = xPostsFor(state.xArea);
-  xFeed.next = 1;
+  xFeed.next = Math.min(4, xFeed.list.length);
   xFeed.paused = false;
   xFeed.busy = false;
   feed.innerHTML = xFeedInner(xFeed.list);
@@ -976,10 +983,10 @@ const YAMAP_IDS = { tomuraushi: 84, nipesotsu: 14842, ishikari: 422, upepesanke:
 function mountainHtml() {
   const mtn = MOUNTAINS[state.mtnTab];
   let html = '<p class="small dim" style="margin:-4px 0 12px">十勝を代表する5つの山。冬は眺める山として、山頂付近の天気も一緒にどうぞ。</p>';
-  html += '<div class="chiprow" role="tablist" aria-label="山を選ぶ" style="margin-bottom:14px">' +
+  html += '<div class="chiprow mtnchips" role="tablist" aria-label="山を選ぶ" style="margin-bottom:14px">' +
     MOUNTAINS.map((m, i) =>
       '<button type="button" role="tab" aria-selected="' + (state.mtnTab === i) + '" class="chip' + (state.mtnTab === i ? " active" : "") +
-      '" data-action="mtn-tab" data-value="' + i + '" style="font-size:.68rem;padding-left:0;padding-right:0;letter-spacing:-.02em">' + esc(m.name.replace("山", "")) + "</button>").join("") + "</div>";
+      '" data-action="mtn-tab" data-value="' + i + '">' + esc(m.name.replace("山", "")) + "</button>").join("") + "</div>";
   const specs = [["標高", mtn.elev.toLocaleString() + "m"], ["登山口まで", mtn.trailhead], ["標高差（目安）", mtn.gain],
     ["コースタイム目安", mtn.courseTime], ["ルート", mtn.route], ["冬の気温目安", mtn.winterTemp]];
   html += '<div class="swipeview"><article class="card mtncard" data-swipe-card="mtn"><div class="carousel"><img class="photo" src="' + esc(mtn.img) + '" alt="' + esc(mtn.alt) + '">' +
@@ -987,7 +994,7 @@ function mountainHtml() {
     '<button type="button" class="nav next" data-action="mtn-photo" data-value="1" aria-label="次の山">' + icon("chevR", 30) + "</button></div>" +
     '<div class="mtnbody"><h3>冬の' + esc(mtn.name) + '</h3><p class="desc">' + esc(mtn.desc) + '</p><dl class="spec">' +
     specs.map((kv) => '<div class="row"><dt>' + esc(kv[0]) + "</dt><dd>" + esc(kv[1]) + "</dd></div>").join("") + "</dl>" +
-    '<p class="dim" style="margin:8px 0 0;font-size:11.5px">気温・コースタイムは平年の目安。出発前に当日の予報と登山情報を確認。' + esc(mtn.caution) + "。</p>" +
+    '<p class="dim" style="margin:8px 0 0;font-size:12.5px">気温・コースタイムは平年の目安。出発前に当日の予報と登山情報を確認。' + esc(mtn.caution) + "。</p>" +
     '<div id="mtn-weather">' + mountainWeatherHtml(mtn) + "</div>" +
     '<div class="mtnlinks"><a class="mapbtn" style="margin-top:0" href="' + esc(mapsUrl(mtn.trailhead)) + '" target="_blank" rel="noreferrer">' + icon("pin", 14) + " 登山口をGoogleマップで開く</a>" +
     '<span class="mtnsns"><a class="mapbtn" style="margin-top:0" href="https://yamap.com/mountains/' + YAMAP_IDS[mtn.id] + '" target="_blank" rel="noreferrer" aria-label="YAMAPで' + esc(mtn.name) + 'を開く">YAMAPを開く ' + icon("ext", 13) + "</a>" +
@@ -1088,7 +1095,7 @@ function mapHtml() {
   return '<p class="map-legend"><span class="item"><span class="legend-pin rec" aria-hidden="true"></span>おすすめ（15件）</span>' +
     '<span class="item"><span class="legend-pin food" aria-hidden="true"></span>おいしい（15件）</span></p>' +
     '<div class="map-shell"><div id="trip-map" role="application" aria-label="おすすめとおいしい全30か所のピンが刺さった地図"></div>' +
-    '<button type="button" class="map-cover" id="map-cover" aria-label="タップして地図を操作する"></button>' +
+    '<button type="button" class="map-cover" id="map-cover" aria-label="タップして地図を操作する"><span class="hint">タップして地図を操作</span></button>' +
     '<a class="map-listbtn" id="map-listbtn" href="https://maps.app.goo.gl/UCAvGDMGrV9fmKFT9" target="_blank" rel="noopener">とかちトリップのリストを開く</a>' +
     '<div class="map-fallback hidden" id="map-fallback">' +
     '<p class="fb-note">地図を表示できません</p>' +
@@ -1104,8 +1111,8 @@ function showMapFallback() {
   const fallback = document.getElementById("map-fallback");
   if (mapEl) mapEl.classList.add("hidden");
   if (cover) cover.classList.add("hidden");
-  if (listBtn) listBtn.classList.add("hidden");
   if (fallback) fallback.classList.remove("hidden");
+  if (listBtn && fallback) { listBtn.classList.add("in-fallback"); fallback.appendChild(listBtn); }
 }
 function initMap() {
   const el = document.getElementById("trip-map");
@@ -1124,10 +1131,10 @@ function initMap() {
       const isRec = p.kind === "おすすめ";
       const icon = L.divIcon({
         className: "",
-        html: '<div class="map-pin ' + (isRec ? "rec" : "food") + '" aria-hidden="true"><span></span></div>',
-        iconSize: isRec ? [30, 30] : [24, 24],
-        iconAnchor: isRec ? [15, 27] : [12, 12],
-        popupAnchor: [0, isRec ? -24 : -12],
+        html: '<div class="map-pin-hit" aria-hidden="true"><div class="map-pin ' + (isRec ? "rec" : "food") + '"><span></span></div></div>',
+        iconSize: [44, 44],
+        iconAnchor: [22, 22],
+        popupAnchor: [0, -18],
       });
       const marker = L.marker([p.lat, p.lng], { icon: icon, title: p.name, alt: p.name }).addTo(tripMap);
       marker.bindPopup(
@@ -1494,19 +1501,23 @@ function backToMain() {
    案内が1つだけ出て、リンクは開かない。2回目で案内のリンク先を開く
    （「地図」「公式・詳細」ボタンを2回目にタップした場合はそのボタンのリンク先）。
    別の場所をタップすると暗転は元に戻る。 */
+let spotArmTimer = null;
 function disarmSpotCards(except) {
   app.querySelectorAll(".spot-card.is-armed").forEach((c) => {
     if (c !== except) c.classList.remove("is-armed");
   });
+  if (!except && spotArmTimer) { clearTimeout(spotArmTimer); spotArmTimer = null; }
 }
 function tapSpotCard(card, urlOverride) {
   if (card.classList.contains("is-armed")) {
     const url = urlOverride || card.getAttribute("data-url");
-    card.classList.remove("is-armed");
+    disarmSpotCards(null);
     if (url) window.open(url, "_blank", "noopener");
   } else {
     disarmSpotCards(card);
     card.classList.add("is-armed");
+    if (spotArmTimer) clearTimeout(spotArmTimer);
+    spotArmTimer = setTimeout(() => { card.classList.remove("is-armed"); spotArmTimer = null; }, 4000);
   }
 }
 document.addEventListener("click", (e) => {
