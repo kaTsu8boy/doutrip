@@ -189,6 +189,18 @@ dl.spec dd{margin:2px 0 0; font-size:14px; font-weight:700}
 @media(min-width:560px){
   .place .body{padding:14px} .place .meta1{font-size:13px} .place h3{font-size:15.5px} .place .desc{font-size:13px}
 }
+.places.wiggle .place:nth-child(-n+2){animation:card-wiggle .55s ease-in-out 1}
+.places.wiggle .place:nth-child(2){animation-delay:.12s}
+@keyframes card-wiggle{
+  0%,100%{transform:none}
+  20%{transform:rotate(-.7deg) translateY(-1px)}
+  40%{transform:rotate(.7deg)}
+  60%{transform:rotate(-.5deg) translateY(-1px)}
+  80%{transform:rotate(.4deg)}
+}
+@media (prefers-reduced-motion:reduce){
+  .places.wiggle .place:nth-child(-n+2){animation:none}
+}
 .morebtn{margin-top:12px; width:100%; min-height:54px; display:flex; align-items:center; justify-content:center; gap:10px; border-radius:var(--radius); background:linear-gradient(135deg,var(--accent),#001233); padding:14px 16px; font-size:15.5px; font-weight:800; letter-spacing:.03em; color:#fff; box-shadow:0 6px 18px rgba(0,65,142,.28)}
 .morebtn .count{border-radius:999px; background:rgba(255,255,255,.2); padding:2px 8px; font-size:12px}
 .outfitbox{padding:16px}
@@ -1069,10 +1081,10 @@ function mainHtml() {
     sectionTitle("schedule", "日程") + '<div id="schedule-box">' + scheduleHtml() + "</div>" +
     sectionTitle("meakan", "登山データ") + '<div id="mountain-box">' + mountainHtml() + "</div>" +
     sectionTitle("recommend", "この時期のおすすめ") +
-    '<div class="places">' + RECOMMEND.slice(0, 4).map(placeCard).join("") + "</div>" +
+    '<div class="places" data-wiggle="recommend">' + RECOMMEND.slice(0, 4).map(placeCard).join("") + "</div>" +
     moreButton("おすすめをもっと見る", RECOMMEND.length, "recommend") +
     sectionTitle("lunch", "おいしい") +
-    '<div class="places">' + [FOOD[0], FOOD[6], FOOD[10], FOOD[4]].map(placeCard).join("") + "</div>" +
+    '<div class="places" data-wiggle="lunch">' + [FOOD[0], FOOD[6], FOOD[10], FOOD[4]].map(placeCard).join("") + "</div>" +
     moreButton("おいしいをもっと見る", FOOD.length, "food") +
     sectionTitle("outfit", "服装") + '<div id="outfit-box">' + outfitHtml() + "</div>" +
     sectionTitle("packing", "荷物リスト") +
@@ -1120,12 +1132,32 @@ function navHtml() {
     "</div></nav>";
 }
 
+let wiggleObserver = null;
+const wiggleDone = {};
+function initCardWiggle() {
+  if (wiggleObserver) { wiggleObserver.disconnect(); wiggleObserver = null; }
+  if (!("IntersectionObserver" in window)) return;
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const targets = Array.prototype.slice.call(app.querySelectorAll("[data-wiggle]"))
+    .filter((el) => !wiggleDone[el.getAttribute("data-wiggle")]);
+  if (!targets.length) return;
+  wiggleObserver = new IntersectionObserver((entries) => {
+    entries.forEach((en) => {
+      if (!en.isIntersecting) return;
+      wiggleDone[en.target.getAttribute("data-wiggle")] = true;
+      en.target.classList.add("wiggle");
+      wiggleObserver.unobserve(en.target);
+    });
+  }, { threshold: 0.15 });
+  targets.forEach((el) => wiggleObserver.observe(el));
+}
 function render() {
   stopXTimers();
   if (tripMap) { try { tripMap.remove(); } catch (e) { /* ignore */ } tripMap = null; }
   if (mapObserver) { mapObserver.disconnect(); mapObserver = null; }
+  if (wiggleObserver) { wiggleObserver.disconnect(); wiggleObserver = null; }
   app.innerHTML = (state.view === "main" ? mainHtml() : listHtml()) + navHtml();
-  if (state.view === "main") { startXFeed(); initMap(); }
+  if (state.view === "main") { startXFeed(); initMap(); initCardWiggle(); }
 }
 function renderWeather() { const el = document.getElementById("weather-box"); if (el) el.innerHTML = weatherHtml(); }
 function renderSpot() { const el = document.getElementById("spot-box"); if (el) el.innerHTML = spotHtml(); }
