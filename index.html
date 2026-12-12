@@ -306,6 +306,9 @@ nav.bottom .pagedots{display:flex; justify-content:center; gap:5px; padding:3px 
 nav.bottom .pagedots span{width:5px; height:5px; border-radius:999px; background:rgba(90,110,135,.35)}
 nav.bottom .pagedots span.on{background:var(--accent)}
 .backbtn{margin:16px 0 8px; display:inline-flex; align-items:center; gap:4px; min-height:44px; padding:8px 16px; border-radius:999px; background:var(--accent); color:var(--on-accent); font-weight:700}
+#app{transition:opacity .28s ease}
+#app.page-fading{opacity:0; pointer-events:none}
+@media (prefers-reduced-motion:reduce){#app{transition:none}}
 .hidden{display:none !important}
 </style>
 </head>
@@ -1336,12 +1339,52 @@ document.addEventListener("click", (e) => {
     navSuppressClickUntil = 0;
   }
 }, true);
+/* メイン⇄全件ページの移動：画面全体（下部ナビ含む）をフェードアウトしてから
+   切り替え、移動先をフェードインで表示する。スクロール位置の移動は
+   見えない間に即時に済ませる。戻るときは、来た元のセクション
+   （おすすめ／おいしい）の見出し位置までスクロールした状態で表示する。 */
+let listReturnSection = "recommend";
+let pageFadeToken = 0;
+function scrollInstantTo(y) {
+  const root = document.documentElement;
+  const prev = root.style.scrollBehavior;
+  root.style.scrollBehavior = "auto";
+  window.scrollTo(0, y);
+  root.style.scrollBehavior = prev;
+}
+function fadeTransition(apply) {
+  const token = ++pageFadeToken;
+  const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reduce) { apply(); return; }
+  app.classList.add("page-fading");
+  setTimeout(() => {
+    if (token !== pageFadeToken) return;
+    apply();
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      if (token !== pageFadeToken) return;
+      app.classList.remove("page-fading");
+    }));
+  }, 280);
+}
 function openList(view) {
-  state.view = view;
-  state.listArea = "すべて";
-  state.navActive = view === "recommend" ? "recommend" : "lunch";
-  render();
-  window.scrollTo({ top: 0 });
+  listReturnSection = view === "recommend" ? "recommend" : "lunch";
+  fadeTransition(() => {
+    state.view = view;
+    state.listArea = "すべて";
+    state.navActive = listReturnSection;
+    render();
+    scrollInstantTo(0);
+  });
+}
+function backToMain() {
+  fadeTransition(() => {
+    state.view = "main";
+    state.navActive = listReturnSection;
+    render();
+    const el = document.getElementById(listReturnSection);
+    const y = el ? Math.max(0, el.getBoundingClientRect().top + window.pageYOffset - 8) : 0;
+    scrollInstantTo(y);
+  });
 }
 
 /* おすすめ・おいしいカードの2タップ仕様：カード内のどこでも1回目は暗くなって
@@ -1404,7 +1447,7 @@ document.addEventListener("click", (e) => {
     setBox("outfit-box", outfitHtml());
   }
   else if (action === "open-list") openList(value);
-  else if (action === "back-main") { state.view = "main"; render(); window.scrollTo({ top: 0 }); }
+  else if (action === "back-main") backToMain();
   else if (action === "list-area") { state.listArea = value; render(); }
   else if (action === "news-toggle") { state.newsOpen = !state.newsOpen; setBox("news-box", newsHtml()); }
   else if (action === "delete-item") {
