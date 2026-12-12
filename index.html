@@ -189,6 +189,14 @@ dl.spec dd{margin:2px 0 0; font-size:14px; font-weight:700}
 @media(min-width:560px){
   .place .body{padding:14px} .place .meta1{font-size:13px} .place h3{font-size:15.5px} .place .desc{font-size:13px}
 }
+.spot-card{position:relative; cursor:pointer; -webkit-tap-highlight-color:transparent}
+.spot-card:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+.card-overlay{position:absolute; inset:0; z-index:2; display:flex; align-items:center; justify-content:center; gap:7px; background:rgba(8,22,32,.58); color:#fff; font-size:15px; font-weight:800; letter-spacing:.05em; text-align:center; padding:12px; opacity:0; visibility:hidden; pointer-events:none; transition:opacity .18s ease,visibility .18s ease}
+.card-overlay svg{flex:none}
+.spot-card.is-armed .card-overlay{opacity:1; visibility:visible}
+.card-overlay span{white-space:nowrap}
+@media(max-width:560px){.card-overlay{font-size:12.5px; letter-spacing:0; gap:5px; padding:8px}}
+@media (prefers-reduced-motion:reduce){.card-overlay{transition:none}}
 .places.wiggle .place:nth-child(-n+2){animation:card-wiggle .55s ease-in-out 1}
 .places.wiggle .place:nth-child(2){animation-delay:.12s}
 @keyframes card-wiggle{
@@ -423,8 +431,16 @@ function sectionTitle(id, text) {
 function chip(action, value, active, labelHtml, extraCls) {
   return '<button type="button" class="chip ' + (extraCls || "") + (active ? " active" : "") + '" data-action="' + action + '" data-value="' + esc(value) + '" aria-pressed="' + !!active + '">' + labelHtml + "</button>";
 }
-function placeCard(p) {
-  return '<article class="card place">' +
+function placeCard(p, kind) {
+  const isFood = kind === "food";
+  /* 2回目の遷移先は既存カードのリンクを優先する（おいしい＝地図リンク、
+     おすすめ＝公式・詳細リンク）。既存リンクが無い場合のみGoogle検索／
+     Googleマップ検索を使う。 */
+  const tapUrl = isFood
+    ? mapsUrl(p.name)
+    : (p.url || "https://www.google.com/search?q=" + encodeURIComponent(p.name));
+  const tapLabel = isFood ? "Googleマップで開く" : "Googleで調べる";
+  return '<article class="card place spot-card" data-url="' + esc(tapUrl) + '" tabindex="0" role="button" aria-label="' + esc(p.name) + "（タップで" + tapLabel + '）">' +
     '<img src="' + esc(p.img) + '" alt="' + esc(p.alt) + '" loading="lazy">' +
     '<div class="body">' +
     '<p class="meta1">' + esc(p.area) + "・" + esc(p.tag) + (p.day ? "・" + esc(p.day) : "") + "</p>" +
@@ -433,7 +449,8 @@ function placeCard(p) {
     '<p class="meta2">' + esc(p.meta) + "</p>" +
     '<div class="links"><a class="map" href="' + esc(mapsUrl(p.name)) + '" target="_blank" rel="noreferrer">' + icon("pin", 13) + " 地図</a>" +
     (p.url ? '<a class="official" href="' + esc(p.url) + '" target="_blank" rel="noreferrer">公式・詳細 ' + icon("ext", 12) + "</a>" : "") +
-    "</div></div></article>";
+    '</div></div><span class="card-overlay" aria-hidden="true">' + icon(isFood ? "pin" : "search", 16) +
+    "<span>" + tapLabel + "</span></span></article>";
 }
 function moreButton(label, count, view) {
   return '<button type="button" class="morebtn" data-action="open-list" data-value="' + view + '">' + esc(label) +
@@ -1081,10 +1098,10 @@ function mainHtml() {
     sectionTitle("schedule", "日程") + '<div id="schedule-box">' + scheduleHtml() + "</div>" +
     sectionTitle("meakan", "登山データ") + '<div id="mountain-box">' + mountainHtml() + "</div>" +
     sectionTitle("recommend", "この時期のおすすめ") +
-    '<div class="places" data-wiggle="recommend">' + RECOMMEND.slice(0, 4).map(placeCard).join("") + "</div>" +
+    '<div class="places" data-wiggle="recommend">' + RECOMMEND.slice(0, 4).map((p) => placeCard(p, "recommend")).join("") + "</div>" +
     moreButton("おすすめをもっと見る", RECOMMEND.length, "recommend") +
     sectionTitle("lunch", "おいしい") +
-    '<div class="places" data-wiggle="lunch">' + [FOOD[0], FOOD[6], FOOD[10], FOOD[4]].map(placeCard).join("") + "</div>" +
+    '<div class="places" data-wiggle="lunch">' + [FOOD[0], FOOD[6], FOOD[10], FOOD[4]].map((p) => placeCard(p, "food")).join("") + "</div>" +
     moreButton("おいしいをもっと見る", FOOD.length, "food") +
     sectionTitle("outfit", "服装") + '<div id="outfit-box">' + outfitHtml() + "</div>" +
     sectionTitle("packing", "荷物リスト") +
@@ -1102,7 +1119,7 @@ function listHtml() {
     sectionTitle("list-title", isRec ? "この時期のおすすめ" : "おいしい") +
     '<div class="chiprow" role="group" aria-label="エリアで絞り込む">' +
     ["すべて"].concat(AREAS).map((a) => '<div style="flex:1;min-width:4.5rem;display:flex">' + chip("list-area", a, state.listArea === a, esc(a), "listchip") + "</div>").join("") + "</div>" +
-    '<div class="places" style="margin-top:16px">' + shown.map(placeCard).join("") + "</div>" +
+    '<div class="places" style="margin-top:16px">' + shown.map((p) => placeCard(p, isRec ? "recommend" : "food")).join("") + "</div>" +
     '<button type="button" class="backbtn" data-action="back-main" style="margin-top:32px">' + icon("arrowL", 17) + " メインページへ戻る</button></main>";
 }
 
@@ -1186,6 +1203,40 @@ function openList(view) {
   render();
   window.scrollTo({ top: 0 });
 }
+
+/* おすすめ・おいしいカードの2タップ仕様：カード内のどこでも1回目は暗くなって
+   案内が1つだけ出て、リンクは開かない。2回目で案内のリンク先を開く
+   （「地図」「公式・詳細」ボタンを2回目にタップした場合はそのボタンのリンク先）。
+   別の場所をタップすると暗転は元に戻る。 */
+function disarmSpotCards(except) {
+  app.querySelectorAll(".spot-card.is-armed").forEach((c) => {
+    if (c !== except) c.classList.remove("is-armed");
+  });
+}
+function tapSpotCard(card, urlOverride) {
+  if (card.classList.contains("is-armed")) {
+    const url = urlOverride || card.getAttribute("data-url");
+    card.classList.remove("is-armed");
+    if (url) window.open(url, "_blank", "noopener");
+  } else {
+    disarmSpotCards(card);
+    card.classList.add("is-armed");
+  }
+}
+document.addEventListener("click", (e) => {
+  const card = e.target.closest ? e.target.closest(".spot-card") : null;
+  if (!card) { disarmSpotCards(null); return; }
+  const link = e.target.closest(".links a");
+  if (link) e.preventDefault();
+  tapSpotCard(card, link ? link.href : null);
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Enter" && e.key !== " ") return;
+  const card = e.target.closest ? e.target.closest(".spot-card") : null;
+  if (!card || e.target !== card) return;
+  e.preventDefault();
+  tapSpotCard(card);
+});
 
 document.addEventListener("click", (e) => {
   const btn = e.target.closest("[data-action]");
