@@ -251,7 +251,7 @@ dl.spec dd{margin:2px 0 0; font-size:14px; font-weight:700}
 .news li:last-child{border-bottom:none}
 .news a{display:flex; align-items:center; gap:10px; min-height:48px; padding:10px 0; font-size:15px; font-weight:700; line-height:1.45; text-decoration:none}
 .news .title{flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
-.news .date{flex-shrink:0; font-size:12px; font-weight:500; color:var(--dim); font-variant-numeric:tabular-nums}
+.news .date{flex-shrink:0; font-size:11.5px; font-weight:500; color:var(--dim); font-variant-numeric:tabular-nums; white-space:nowrap; text-align:right}
 
 .map-legend{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:-2px 0 10px;font-size:13px;font-weight:700;color:var(--dim)}
 .map-legend .item{display:inline-flex;align-items:center;gap:7px}
@@ -272,6 +272,7 @@ dl.spec dd{margin:2px 0 0; font-size:14px; font-weight:700}
 .map-cover{position:absolute;inset:0;z-index:1000;width:100%;padding:0;background:transparent;touch-action:pan-y;-webkit-tap-highlight-color:transparent}
 .map-cover .hint{position:absolute;top:10px;left:10px;padding:6px 12px;border-radius:999px;background:rgba(7,24,46,.68);color:#fff;font-size:12px;font-weight:700;line-height:1.4;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 .map-cover.off{display:none}
+.map-listbtn{position:absolute;right:10px;bottom:30px;z-index:1001;display:inline-flex;align-items:center;min-height:40px;padding:8px 12px;border-radius:999px;background:#00418e;color:#fff;font-size:12.5px;font-weight:800;line-height:1.3;letter-spacing:.02em;text-decoration:none;white-space:nowrap;box-shadow:0 4px 14px rgba(0,42,92,.35)}
 #trip-map .leaflet-popup-content{margin:12px 14px;font-family:inherit;line-height:1.55}
 .map-popup-kind{margin:0 0 2px;font-size:11px;font-weight:800;letter-spacing:.04em;color:#648cba}
 .map-popup-name{margin:0;font-size:15.5px;font-weight:800;line-height:1.4;color:#1a2733}
@@ -1001,13 +1002,19 @@ function checklistHtml() {
   return html;
 }
 
+function hasJapanese(text) {
+  return /[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uff66-\uff9f]/.test(text);
+}
 function newsHtml() {
-  const items = state.newsItems;
+  const items = state.newsItems.filter((n) => hasJapanese(n.title));
   const shown = state.newsOpen ? items : items.slice(0, 5);
-  let html = '<div class="card news"><ul>' + shown.map((n) =>
-    '<li><a href="' + esc(n.url) + '" target="_blank" rel="noreferrer" title="' + esc(n.title) + '">' +
+  let html = '<div class="card news"><ul>' + shown.map((n) => {
+    const dateLabel = n.date && n.fetched ? n.date + "（取得 " + n.fetched + "）"
+      : n.date || (n.fetched ? "取得 " + n.fetched : "");
+    return '<li><a href="' + esc(n.url) + '" target="_blank" rel="noreferrer" title="' + esc(n.title) + '">' +
     '<span class="title">' + esc(n.title) + "</span>" +
-    (n.date ? '<span class="date">' + esc(n.date) + "</span>" : "") + "</a></li>").join("") + "</ul>";
+    (dateLabel ? '<span class="date">' + esc(dateLabel) + "</span>" : "") + "</a></li>";
+  }).join("") + "</ul>";
   if (items.length > 5) {
     html += '<div style="border-top:1px solid var(--border);padding:6px 0;text-align:center"><button type="button" data-action="news-toggle" aria-expanded="' + state.newsOpen +
       '" style="display:inline-flex;align-items:center;gap:6px;padding:0 16px;font-size:14px;font-weight:700;color:var(--accent)">' +
@@ -1016,7 +1023,7 @@ function newsHtml() {
   return html + "</div>";
 }
 
-/* 公開版では index.html と同じ場所の news.json（[{"title","url","date"}]）を
+/* 公開版では index.html と同じ場所の news.json（[{"title","url","date","fetched"}]）を
    読み込む。取得できない・0件のときは埋め込みの初期表示のままにする。 */
 async function loadNews() {
   try {
@@ -1025,12 +1032,13 @@ async function loadNews() {
     const data = await res.json();
     if (!Array.isArray(data)) return;
     const items = data
-      .filter((n) => n && typeof n.title === "string" && n.title.trim() &&
+      .filter((n) => n && typeof n.title === "string" && n.title.trim() && hasJapanese(n.title) &&
         typeof n.url === "string" && /^https?:\/\//.test(n.url))
       .map((n) => ({
         title: n.title.trim(),
         url: n.url,
         date: typeof n.date === "string" ? n.date.trim() : "",
+        fetched: typeof n.fetched === "string" ? n.fetched.trim() : "",
       }));
     if (!items.length) return;
     state.newsItems = items;
@@ -1047,6 +1055,7 @@ function mapHtml() {
     '<span class="item"><span class="legend-pin food" aria-hidden="true"></span>おいしい（15件）</span></p>' +
     '<div class="map-shell"><div id="trip-map" role="application" aria-label="おすすめとおいしい全30か所のピンが刺さった地図"></div>' +
     '<button type="button" class="map-cover" id="map-cover" aria-label="タップして地図を操作する"></button>' +
+    '<a class="map-listbtn" id="map-listbtn" href="https://maps.app.goo.gl/UCAvGDMGrV9fmKFT9" target="_blank" rel="noopener">とかちトリップのリストを開く</a>' +
     '<div class="map-fallback hidden" id="map-fallback">' +
     '<p class="fb-note">地図を表示できません</p>' +
     '<ul class="map-list">' + list + "</ul></div></div>";
@@ -1057,9 +1066,11 @@ let mapObserver = null;
 function showMapFallback() {
   const mapEl = document.getElementById("trip-map");
   const cover = document.getElementById("map-cover");
+  const listBtn = document.getElementById("map-listbtn");
   const fallback = document.getElementById("map-fallback");
   if (mapEl) mapEl.classList.add("hidden");
   if (cover) cover.classList.add("hidden");
+  if (listBtn) listBtn.classList.add("hidden");
   if (fallback) fallback.classList.remove("hidden");
 }
 function initMap() {
