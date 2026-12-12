@@ -1143,10 +1143,10 @@ function mainHtml() {
     sectionTitle("schedule", "日程") + '<div id="schedule-box">' + scheduleHtml() + "</div>" +
     sectionTitle("meakan", "登山データ") + '<div id="mountain-box">' + mountainHtml() + "</div>" +
     sectionTitle("recommend", "この時期のおすすめ") +
-    '<div class="places" data-wiggle="recommend">' + RECOMMEND.slice(0, 4).map((p) => placeCard(p, "recommend")).join("") + "</div>" +
+    '<div class="places" data-wiggle="recommend">' + RECOMMEND.slice(0, 6).map((p) => placeCard(p, "recommend")).join("") + "</div>" +
     moreButton("おすすめをもっと見る", RECOMMEND.length, "recommend") +
     sectionTitle("lunch", "おいしい") +
-    '<div class="places" data-wiggle="lunch">' + [FOOD[0], FOOD[6], FOOD[10], FOOD[4]].map((p) => placeCard(p, "food")).join("") + "</div>" +
+    '<div class="places" data-wiggle="lunch">' + [FOOD[0], FOOD[6], FOOD[10], FOOD[4], FOOD[9], FOOD[3]].map((p) => placeCard(p, "food")).join("") + "</div>" +
     moreButton("おいしいをもっと見る", FOOD.length, "food") +
     sectionTitle("outfit", "服装") + '<div id="outfit-box">' + outfitHtml() + "</div>" +
     sectionTitle("packing", "荷物リスト") +
