@@ -290,12 +290,16 @@ footer.site p{margin:4px 0}
 nav.bottom{position:fixed; left:0; right:0; bottom:0; z-index:50; padding:8px 10px max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
 nav.bottom .bar{max-width:640px; margin:0 auto; border-radius:20px; border:1px solid var(--border); background:color-mix(in srgb,var(--surface-alt) 70%,transparent); padding:6px 4px 6px 8px; box-shadow:0 2px 14px rgba(20,40,70,.10); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px)}
 nav.bottom .row{display:flex; align-items:stretch}
-nav.bottom .items{flex:1; display:flex; overflow:hidden}
+nav.bottom .items{flex:1; min-width:0; overflow-x:auto; overflow-y:hidden; scroll-snap-type:x mandatory; scrollbar-width:none; -webkit-overflow-scrolling:touch; overscroll-behavior-x:contain}
+nav.bottom .items::-webkit-scrollbar{display:none}
+nav.bottom .track{display:flex}
+nav.bottom .page{display:flex; width:100%; flex-shrink:0; scroll-snap-align:start; scroll-snap-stop:always}
 nav.bottom .item{flex:1; min-width:0; min-height:52px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; border-radius:12px; padding:6px 2px; color:var(--dim)}
 nav.bottom .item.active{color:var(--accent)}
 nav.bottom .item .lab{white-space:nowrap; font-size:10.5px; line-height:1.25; font-weight:500}
 nav.bottom .item.active .lab{font-weight:700}
 nav.bottom .toggle{width:44px; flex-shrink:0; display:flex; align-items:center; justify-content:center; border-left:1px solid var(--border); color:var(--accent)}
+nav.bottom .item:focus-visible,nav.bottom .toggle:focus-visible{outline:2px solid var(--accent); outline-offset:-2px}
 nav.bottom .toggle svg{transition:transform .2s}
 nav.bottom .toggle.flipped svg{transform:rotate(180deg)}
 nav.bottom .pagedots{display:flex; justify-content:center; gap:5px; padding:3px 0 4px}
@@ -1158,19 +1162,19 @@ const NAV_PAGES = [
     { id: "meakan", label: "登山データ", icon: "mountain", action: "nav-section" },
   ],
   [
-    { id: "recommend", label: "おすすめ", icon: "compass", action: "nav-list" },
-    { id: "lunch", label: "おいしい", icon: "utensils", action: "nav-list" },
+    { id: "recommend", label: "おすすめ", icon: "compass", action: "nav-section" },
+    { id: "lunch", label: "おいしい", icon: "utensils", action: "nav-section" },
     { id: "outfit", label: "服装", icon: "shirt", action: "nav-section" },
     { id: "packing", label: "荷物リスト", icon: "backpack", action: "nav-section" },
   ],
 ];
 function navHtml() {
-  const items = NAV_PAGES[state.navPage];
-  return '<nav class="bottom" aria-label="カテゴリー"><div class="bar"><div class="row"><div class="items">' +
-    items.map((n) =>
+  return '<nav class="bottom" aria-label="カテゴリー"><div class="bar"><div class="row"><div class="items" id="nav-viewport"><div class="track">' +
+    NAV_PAGES.map((items, pi) => '<div class="page">' + items.map((n) =>
       '<button type="button" class="item' + (state.navActive === n.id ? " active" : "") + '" data-action="' + n.action + '" data-value="' + n.id + '"' +
-      (state.navActive === n.id ? ' aria-current="true"' : "") + ">" + icon(n.icon, 22) + '<span class="lab">' + esc(n.label) + "</span></button>").join("") +
-    '</div><button type="button" class="toggle' + (state.navPage === 1 ? " flipped" : "") + '" data-action="nav-toggle" aria-label="' +
+      (pi !== state.navPage ? ' tabindex="-1"' : "") +
+      (state.navActive === n.id ? ' aria-current="true"' : "") + ">" + icon(n.icon, 22) + '<span class="lab">' + esc(n.label) + "</span></button>").join("") + "</div>").join("") +
+    '</div></div><button type="button" class="toggle' + (state.navPage === 1 ? " flipped" : "") + '" data-action="nav-toggle" aria-label="' +
     (state.navPage === 0 ? "次のカテゴリーを表示" : "前のカテゴリーを表示") + '">' + icon("chevR", 20) + "</button></div>" +
     '<div class="pagedots" aria-hidden="true"><span class="' + (state.navPage === 0 ? "on" : "") + '"></span><span class="' + (state.navPage === 1 ? "on" : "") + '"></span></div>' +
     "</div></nav>";
@@ -1201,6 +1205,7 @@ function render() {
   if (mapObserver) { mapObserver.disconnect(); mapObserver = null; }
   if (wiggleObserver) { wiggleObserver.disconnect(); wiggleObserver = null; }
   app.innerHTML = (state.view === "main" ? mainHtml() : listHtml()) + navHtml();
+  initNav();
   if (state.view === "main") { startXFeed(); initMap(); initCardWiggle(); }
 }
 function renderWeather() { const el = document.getElementById("weather-box"); if (el) el.innerHTML = weatherHtml(); }
@@ -1221,8 +1226,116 @@ function goSection(id) {
 }
 function renderNavOnly() {
   const nav = app.querySelector("nav.bottom");
-  if (nav) nav.outerHTML = navHtml();
+  if (nav) { nav.outerHTML = navHtml(); initNav(); }
 }
+
+/* 下部ナビ：2ページを横スクロール＋スナップで並べ、スワイプでも矢印でも
+   ページ（項目の組）が切り替わる。ドット・矢印の向きはスクロール位置に
+   同期する。スワイプ／ドラッグ直後のクリックは項目タップと誤認しないよう止める。 */
+let navSuppressClickUntil = 0;
+let navViewportWidth = 0;
+function syncNavPageUi() {
+  const nav = app.querySelector("nav.bottom");
+  if (!nav) return;
+  const toggle = nav.querySelector(".toggle");
+  if (toggle) {
+    toggle.classList.toggle("flipped", state.navPage === 1);
+    toggle.setAttribute("aria-label", state.navPage === 0 ? "次のカテゴリーを表示" : "前のカテゴリーを表示");
+  }
+  nav.querySelectorAll(".pagedots span").forEach((d, i) => d.classList.toggle("on", i === state.navPage));
+  nav.querySelectorAll(".page").forEach((pageEl, pi) => {
+    pageEl.querySelectorAll(".item").forEach((item) => {
+      if (pi === state.navPage) item.removeAttribute("tabindex");
+      else item.setAttribute("tabindex", "-1");
+    });
+  });
+}
+function setNavPage(next, smooth) {
+  state.navPage = Math.max(0, Math.min(NAV_PAGES.length - 1, next));
+  const viewport = document.getElementById("nav-viewport");
+  if (viewport && viewport.clientWidth) {
+    const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    viewport.scrollTo({ left: state.navPage * viewport.clientWidth, behavior: smooth && !reduce ? "smooth" : "auto" });
+  }
+  syncNavPageUi();
+}
+function initNav() {
+  const viewport = document.getElementById("nav-viewport");
+  if (!viewport) return;
+  navViewportWidth = viewport.clientWidth;
+  if (viewport.clientWidth) viewport.scrollLeft = state.navPage * viewport.clientWidth;
+  let scrollTimer = null;
+  viewport.addEventListener("scroll", () => {
+    if (!viewport.clientWidth) return;
+    const p = Math.round(viewport.scrollLeft / viewport.clientWidth);
+    if (p !== state.navPage && p >= 0 && p < NAV_PAGES.length) {
+      state.navPage = p;
+      syncNavPageUi();
+    }
+    clearTimeout(scrollTimer);
+    scrollTimer = setTimeout(() => {
+      if (!viewport.clientWidth) return;
+      const q = Math.round(viewport.scrollLeft / viewport.clientWidth);
+      if (q !== state.navPage && q >= 0 && q < NAV_PAGES.length) {
+        state.navPage = q;
+        syncNavPageUi();
+      }
+    }, 80);
+  }, { passive: true });
+  /* タッチのスワイプで項目タップが発火しないようにする（タップ自体は止めない） */
+  let touchX = null, touchY = null, touchMoved = false;
+  viewport.addEventListener("touchstart", (e) => {
+    touchX = e.touches[0].clientX; touchY = e.touches[0].clientY; touchMoved = false;
+  }, { passive: true });
+  viewport.addEventListener("touchmove", (e) => {
+    if (touchX == null) return;
+    if (Math.abs(e.touches[0].clientX - touchX) > 10 &&
+        Math.abs(e.touches[0].clientX - touchX) > Math.abs(e.touches[0].clientY - touchY)) touchMoved = true;
+  }, { passive: true });
+  const endTouch = () => {
+    if (touchMoved) navSuppressClickUntil = Date.now() + 400;
+    touchX = null; touchY = null; touchMoved = false;
+  };
+  viewport.addEventListener("touchend", endTouch, { passive: true });
+  viewport.addEventListener("touchcancel", endTouch, { passive: true });
+  /* マウスドラッグでもページを切り替えられるように（タッチはネイティブスクロール） */
+  let dragX = null, dragScroll = 0, dragged = false;
+  viewport.addEventListener("pointerdown", (e) => {
+    if (e.pointerType !== "mouse" || !e.isPrimary) return;
+    dragX = e.clientX; dragScroll = viewport.scrollLeft; dragged = false;
+  });
+  viewport.addEventListener("pointermove", (e) => {
+    if (dragX == null) return;
+    const dx = e.clientX - dragX;
+    if (Math.abs(dx) > 6) dragged = true;
+    if (dragged) viewport.scrollLeft = dragScroll - dx;
+  });
+  const endDrag = () => {
+    if (dragX == null) return;
+    dragX = null;
+    if (dragged) {
+      navSuppressClickUntil = Date.now() + 400;
+      if (viewport.clientWidth) setNavPage(Math.round(viewport.scrollLeft / viewport.clientWidth), true);
+    }
+    dragged = false;
+  };
+  viewport.addEventListener("pointerup", endDrag);
+  viewport.addEventListener("pointercancel", endDrag);
+}
+window.addEventListener("resize", () => {
+  const viewport = document.getElementById("nav-viewport");
+  if (!viewport || !viewport.clientWidth || viewport.clientWidth === navViewportWidth) return;
+  navViewportWidth = viewport.clientWidth;
+  viewport.scrollLeft = state.navPage * viewport.clientWidth;
+});
+document.addEventListener("click", (e) => {
+  if (Date.now() > navSuppressClickUntil) return;
+  if (e.target.closest && e.target.closest("nav.bottom")) {
+    e.preventDefault();
+    e.stopPropagation();
+    navSuppressClickUntil = 0;
+  }
+}, true);
 function openList(view) {
   state.view = view;
   state.listArea = "すべて";
@@ -1299,9 +1412,8 @@ document.addEventListener("click", (e) => {
     saveItems();
     setBox("checklist-box", checklistHtml());
   }
-  else if (action === "nav-toggle") { state.navPage = state.navPage === 0 ? 1 : 0; renderNavOnly(); }
+  else if (action === "nav-toggle") setNavPage(state.navPage === 0 ? 1 : 0, true);
   else if (action === "nav-section") goSection(value);
-  else if (action === "nav-list") openList(value === "recommend" ? "recommend" : "food");
 });
 
 document.addEventListener("change", (e) => {
