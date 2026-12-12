@@ -313,6 +313,14 @@ nav.bottom .toggle.flipped svg{transform:rotate(180deg)}
 nav.bottom .pagedots{display:flex; justify-content:center; gap:5px; padding:3px 0 4px}
 nav.bottom .pagedots span{width:5px; height:5px; border-radius:999px; background:rgba(90,110,135,.35)}
 nav.bottom .pagedots span.on{background:var(--accent)}
+.more-pill{position:fixed; left:50%; bottom:calc(96px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))); z-index:60; display:flex; align-items:center; width:max-content; max-width:calc(100vw - 32px); border-radius:999px; background:var(--accent); color:var(--on-accent); box-shadow:0 8px 24px rgba(0,42,92,.35); opacity:0; visibility:hidden; pointer-events:none; transform:translate(-50%,12px); transition:opacity .45s ease,transform .45s ease,visibility .45s ease}
+.more-pill[hidden]{display:none}
+.more-pill.show{opacity:1; visibility:visible; pointer-events:auto; transform:translate(-50%,0)}
+.more-pill .main{display:flex; align-items:center; gap:10px; min-height:52px; padding:10px 6px 10px 22px; font-size:15px; font-weight:800; letter-spacing:.03em; white-space:nowrap}
+.more-pill .arrow{font-size:17px; line-height:1}
+.more-pill .close{width:44px; height:44px; flex-shrink:0; display:flex; align-items:center; justify-content:center; margin:4px 4px 4px 14px; border-radius:999px; background:rgba(255,255,255,.18); font-size:16px; line-height:1}
+.more-pill .main:focus-visible,.more-pill .close:focus-visible{outline:2px solid var(--on-accent); outline-offset:-3px; border-radius:999px}
+@media (prefers-reduced-motion:reduce){.more-pill{transition:none; transform:translate(-50%,0)}}
 .backbtn{margin:16px 0 8px; display:inline-flex; align-items:center; gap:4px; min-height:44px; padding:8px 16px; border-radius:999px; background:var(--accent); color:var(--on-accent); font-weight:700}
 #app{transition:opacity .28s ease}
 #app.page-fading{opacity:0; pointer-events:none}
@@ -322,6 +330,10 @@ nav.bottom .pagedots span.on{background:var(--accent)}
 </head>
 <body>
 <div id="app"></div>
+<div class="more-pill" id="more-pill" hidden>
+  <button type="button" class="main" id="more-pill-main"><span id="more-pill-label">おすすめをもっと見る？</span><span class="arrow" aria-hidden="true">→</span></button>
+  <button type="button" class="close" id="more-pill-close" aria-label="閉じる">×</button>
+</div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 "use strict";
@@ -1264,6 +1276,48 @@ function renderMountainWeather() {
   if (el) el.innerHTML = mountainWeatherHtml(MOUNTAINS[state.mtnTab]);
 }
 function setBox(id, html) { const el = document.getElementById(id); if (el) el.innerHTML = html; }
+/* ナビの「おすすめ」「おいしい」：セクションへスクロールしてから5秒後に
+   下部へ「もっと見る？」の丸ボタンをふわっと出し、5秒で自動で消す。
+   本体タップで全件ページへ（フェード）、×で閉じる。他のナビ項目を
+   タップしたら、出ているボタンも表示待ちも消す。 */
+let morePillShowTimer = null;
+let morePillHideTimer = null;
+let morePillGoneTimer = null;
+let morePillView = "recommend";
+function dismissMorePill() {
+  clearTimeout(morePillShowTimer); morePillShowTimer = null;
+  clearTimeout(morePillHideTimer); morePillHideTimer = null;
+  const pill = document.getElementById("more-pill");
+  if (!pill) return;
+  if (pill.classList.contains("show")) {
+    pill.classList.remove("show");
+    clearTimeout(morePillGoneTimer);
+    morePillGoneTimer = setTimeout(() => { morePillGoneTimer = null; pill.hidden = true; }, 460);
+  } else if (!morePillGoneTimer) {
+    pill.hidden = true;
+  }
+}
+function scheduleMorePill(id) {
+  dismissMorePill();
+  morePillView = id === "recommend" ? "recommend" : "food";
+  const label = id === "recommend" ? "おすすめをもっと見る？" : "おいしいをもっと見る？";
+  morePillShowTimer = setTimeout(() => {
+    morePillShowTimer = null;
+    const pill = document.getElementById("more-pill");
+    if (!pill) return;
+    document.getElementById("more-pill-label").textContent = label;
+    clearTimeout(morePillGoneTimer); morePillGoneTimer = null;
+    pill.hidden = false;
+    requestAnimationFrame(() => requestAnimationFrame(() => pill.classList.add("show")));
+    morePillHideTimer = setTimeout(dismissMorePill, 5000);
+  }, 5000);
+}
+document.getElementById("more-pill-main").addEventListener("click", () => {
+  const view = morePillView;
+  dismissMorePill();
+  openList(view);
+});
+document.getElementById("more-pill-close").addEventListener("click", dismissMorePill);
 function goSection(id) {
   state.navActive = id;
   if (state.view !== "main") { state.view = "main"; render(); }
@@ -1272,6 +1326,8 @@ function goSection(id) {
     const el = document.getElementById(id);
     if (el) el.scrollIntoView({ behavior: "smooth" });
   });
+  if (id === "recommend" || id === "lunch") scheduleMorePill(id);
+  else dismissMorePill();
 }
 function renderNavOnly() {
   const nav = app.querySelector("nav.bottom");
@@ -1413,6 +1469,7 @@ function fadeTransition(apply) {
   }, 280);
 }
 function openList(view) {
+  dismissMorePill();
   listReturnSection = view === "recommend" ? "recommend" : "lunch";
   fadeTransition(() => {
     state.view = view;
