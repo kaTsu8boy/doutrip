@@ -34,7 +34,7 @@ body{
 button{font:inherit; cursor:pointer; background:none; border:none; color:inherit; min-height:44px}
 a{color:inherit}
 img{max-width:100%}
-.wrap{max-width:640px; margin:0 auto; padding:0 16px 150px}
+.wrap{max-width:640px; margin:0 auto; padding:0 16px calc(150px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 header.site{display:flex; align-items:center; justify-content:space-between; gap:12px; border-bottom:1px solid var(--border); padding:12px 0}
 header.site .logo{margin:0; font-size:20px; font-weight:800; color:var(--accent); white-space:nowrap}
 header.site .sub{margin:0; font-size:15px; color:var(--dim); white-space:nowrap}
@@ -379,8 +379,7 @@ const state = {
   listArea: "すべて",
   dayTab: 0, dayPhoto: 0,
   mtnTab: 0,
-  spotLoc: "shikaribetsu", spotDay: 0,
-  chartLoc: "shikaribetsu",
+  loc: "shikaribetsu", spotDay: 0,
   xArea: "すべて",
   outfitIdx: 0,
   newsOpen: false,
@@ -479,7 +478,7 @@ async function fetchOpenMeteo() {
       temp: d.current ? d.current.temperature_2m : null,
       code: d.current ? d.current.weather_code : null,
       snowDepthCm: d.current && d.current.snow_depth != null ? Math.round(d.current.snow_depth * 100) : null,
-      windKmh: d.current && d.current.wind_speed_10m != null ? Math.round(d.current.wind_speed_10m * 3.6) : null,
+      windMs: d.current && d.current.wind_speed_10m != null ? d.current.wind_speed_10m : null,
       daily: daily, hourly: hourly,
       snowHistory: Object.keys(snowByDay).sort().map((date) => ({ date: date, cm: snowByDay[date] })),
       snowObserved: false,
@@ -556,7 +555,7 @@ async function fetchMetPoint(p) {
     temp: now.temp != null ? now.temp : null,
     code: now.code != null ? now.code : null,
     snowDepthCm: null,
-    windKmh: now.windMs != null ? Math.round(now.windMs * 3.6) : null,
+    windMs: now.windMs != null ? now.windMs : null,
     daily: daily,
     hourly: hourly.map((h) => ({ time: h.time, temp: h.temp, apparent: h.apparent, code: h.code, windMs: h.windMs, snowfallCm: h.snowfallCm })),
     snowHistory: [], snowObserved: false,
@@ -668,7 +667,6 @@ function snowChart(w) {
   });
   svg += '<polyline points="' + pts + '" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>';
   data.forEach((d, i) => { svg += '<circle cx="' + x(i) + '" cy="' + y(d.cm) + '" r="3" fill="var(--accent)"/>'; });
-  svg += '<text x="' + x(data.length - 1) + '" y="' + (y(last.cm) - 10) + '" text-anchor="end" font-size="14" font-weight="800" fill="var(--accent)">' + last.cm + "cm</text>";
   data.forEach((d, i) => {
     if (i % 2 === 0 || i === data.length - 1) {
       svg += '<text x="' + x(i) + '" y="' + (H - 6) + '" text-anchor="middle" font-size="10.5" fill="var(--dim)">' + Number(d.date.slice(5, 7)) + "/" + Number(d.date.slice(8, 10)) + "</text>";
@@ -691,13 +689,13 @@ function weatherHtml() {
     return head + '<div class="card pad"><p class="small dim" style="margin:0">' +
       (state.weatherLoading ? "天気を読み込んでいます…" : "天気を取得できませんでした。「天気を更新」を押して再試行してください。") + "</p></div>";
   }
-  const chartW = byId(state.chartLoc) || list[0];
+  const chartW = byId(state.loc) || list[0];
   const chartPoint = POINTS.find((p) => p.id === chartW.id);
   const chartName = chartW.snowObserved && chartPoint && chartPoint.amedasName ? chartPoint.amedasName : chartW.name;
   let html = head + '<div class="stack">';
   html += '<div class="card pad"><div class="chart-head"><p class="chart-title">' + esc(chartName) + "の積雪" +
     '<span class="note">' + (chartW.snowObserved ? "アメダス実測" : "推定値") + '</span></p><div class="chart-chips" role="group" aria-label="積雪グラフの地点">' +
-    list.map((w) => chip("chart-loc", w.id, state.chartLoc === w.id, esc(w.name))).join("") +
+    list.map((w) => chip("chart-loc", w.id, state.loc === w.id, esc(w.name))).join("") +
     "</div></div>" + snowChart(chartW) + "</div>";
   html += '<div class="card"><div class="tempgrid">' + list.map((w) =>
     '<div class="cell"><p class="name">' + esc(w.name) + '</p><p class="temp">' + fmtTemp1(w.temp) + '</p><p class="cond">' + esc(wmo(w.code)) +
@@ -714,9 +712,9 @@ function weatherHtml() {
 
 function spotHtml() {
   const list = areas();
-  const spotW = byId(state.spotLoc) || list[0];
+  const spotW = byId(state.loc) || list[0];
   let html = '<div class="chiprow" role="group" aria-label="スポットを選ぶ" style="margin-bottom:8px">' +
-    (list.length ? list : POINTS.slice(0, 4)).map((w) => chip("spot-loc", w.id, state.spotLoc === w.id, esc(w.name))).join("") + "</div>";
+    (list.length ? list : POINTS.slice(0, 4)).map((w) => chip("spot-loc", w.id, state.loc === w.id, esc(w.name))).join("") + "</div>";
   html += '<div class="chiprow" role="group" aria-label="日付を選ぶ" style="margin-bottom:14px">' +
     ["今日", "明日", "明後日"].map((label, i) => {
       const d = spotW && spotW.daily[i];
@@ -923,9 +921,10 @@ function scheduleHtml() {
 function mountainWeatherHtml(mtn) {
   const mw = byId(mtn.id);
   if (!mw) return '<p class="small dim" style="margin:10px 0 0">山の天気はまだ取得できていません。</p>';
+  const windMs = mw.windMs != null ? mw.windMs : (mw.windKmh != null ? mw.windKmh / 3.6 : null);
   return '<p class="mtnwx">山頂付近：' + esc(wmo(mw.code)) + " " + fmtTemp1(mw.temp) +
     (mw.daily[0] ? "（今日 " + fmtTemp0(mw.daily[0].max) + " / " + fmtTemp0(mw.daily[0].min) + "）" : "") +
-    "・風 " + (mw.windKmh != null ? mw.windKmh + "km/h" : "—") + "</p>";
+    "・風 " + (windMs != null ? windMs.toFixed(1) + "m/s" : "—") + "</p>";
 }
 function mountainHtml() {
   const mtn = MOUNTAINS[state.mtnTab];
@@ -1195,8 +1194,7 @@ document.addEventListener("click", (e) => {
   const action = btn.getAttribute("data-action");
   const value = btn.getAttribute("data-value");
   if (action === "refresh-weather") loadWeather();
-  else if (action === "chart-loc") { state.chartLoc = value; renderWeather(); }
-  else if (action === "spot-loc") { state.spotLoc = value; renderSpot(); }
+  else if (action === "chart-loc" || action === "spot-loc") { state.loc = value; renderWeather(); renderSpot(); }
   else if (action === "spot-day") { state.spotDay = Number(value); renderSpot(); }
   else if (action === "x-area") selectXArea(value);
   else if (action === "day-tab") { state.dayTab = Number(value); state.dayPhoto = 0; setBox("schedule-box", scheduleHtml()); }
